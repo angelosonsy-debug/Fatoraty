@@ -1,0 +1,89 @@
+plugins {
+    id "com.android.application"
+    // kotlin-android اتشال — AGP 9+ بقى عنده دعم Kotlin مدمج (built-in Kotlin)
+    // ومفيش داعي للـ plugin القديم، وده مطلوب رسميًا من Flutter لدعم AGP 9+
+    // (https://docs.flutter.dev/release/breaking-changes/migrate-to-agp-9)
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withReader('UTF-8') { reader ->
+        localProperties.load(reader)
+    }
+}
+
+def flutterVersionCode = localProperties.getProperty('flutter.versionCode')
+if (flutterVersionCode == null) {
+    flutterVersionCode = '1'
+}
+
+def flutterVersionName = localProperties.getProperty('flutter.versionName')
+if (flutterVersionName == null) {
+    flutterVersionName = '1.0.0'
+}
+
+android {
+    namespace "com.angelosonsy.fatorty"
+    compileSdk flutter.compileSdkVersion
+    ndkVersion flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+        // مطلوب لأن flutter_local_notifications محتاج core library
+        // desugaring (Android 13+ APIs زي java.time مثلاً) شغّال
+        coreLibraryDesugaringEnabled true
+    }
+
+    // استبدلنا kotlinOptions (مش متاح تاني مع built-in Kotlin في AGP 9+)
+    // بالصيغة الجديدة kotlin { compilerOptions { ... } } زي ما Flutter
+    // بيطلب رسميًا في دليل الترقية لـ AGP 9
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        }
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/kotlin'
+    }
+
+    defaultConfig {
+        applicationId "com.angelosonsy.fatorty"
+        minSdkVersion 23
+        targetSdkVersion flutter.targetSdkVersion
+        versionCode flutterVersionCode.toInteger()
+        versionName flutterVersionName
+        multiDexEnabled true
+    }
+
+    buildTypes {
+        release {
+            // TODO: وقّع بمفتاح Release حقيقي قبل أول نشر على Play Store
+            // (حالياً بيستخدم مفتاح debug عشان CI يقدر يبني بدون أسرار)
+            signingConfig signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+}
+
+flutter {
+    source '../..'
+}
+
+dependencies {
+    // ملاحظة: مفيش داعي لإضافة kotlin-stdlib صراحة — الـ Kotlin Android
+    // Gradle plugin (مُفعّل فوق في plugins{}) بيضيفه تلقائياً.
+    // مطلوبة بسبب coreLibraryDesugaringEnabled فوق (flutter_local_notifications)
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"
+    implementation "androidx.multidex:multidex:2.0.1"
+    implementation "androidx.window:window:1.2.0"
+    implementation "androidx.window:window-java:1.2.0"
+}
