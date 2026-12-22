@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  أيقونة التطبيق التكيّفية (Adaptive Icon) — Android 8.0+ (API 26+).
+  من غير الملف ده، أندرويد بيطبّق قناعه الافتراضي (دائري/مربع مستدير)
+  على ic_launcher.png القديمة مباشرة، ولو الصورة دي مربّعة بالكامل من
+  غير شفافية حوالين الشعار (زي ما كانت قبل التعديل ده)، بتظهر حواف أو
+  زوايا سوداء غير مرغوبة حوالين الشعار بعد القصّ.
+-->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>

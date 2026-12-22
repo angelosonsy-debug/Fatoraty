@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_header">#2563EB</color>
+    <!-- خلفية أيقونة التطبيق التكيّفية (Adaptive Icon) — نفس لون
+         adaptive_icon_background في إعداد flutter_launcher_icons بـ
+         pubspec.yaml. راجع mipmap-anydpi-v26/ic_launcher.xml -->
+    <color name="ic_launcher_background">#2563EB</color>
+    <color name="widget_text_primary">#111318</color>
+    <color name="widget_text_secondary">#6B7280</color>
+</resources>

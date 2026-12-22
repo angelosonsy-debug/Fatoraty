@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    السبب الحقيقي اللي اكتشفته وراء "الإشعار مش بيوصل" + "أيقونة اختصار
+    (أضف فاتورة) لسه الشكل القديم" مع إن الكود شكله سليم تمامًا في الاتنين:
+
+    android/app/build.gradle مفعّل فيه shrinkResources true (في release
+    build type، وده بالظبط نوع الـ APK اللي بيتبني في الـ CI وبيتحمّل
+    وتجرب عليه). أندرويد Resource Shrinker بيمسح أي drawable من الـ APK
+    النهائي لو محسّش إنه متستخدم بـ reference ثابت (من XML أو كود Java/
+    Kotlin). لكن الأيقونتين دول:
+      - ic_notification: بتتستخدم بس كـ string جوه كود Dart
+        ('@drawable/ic_notification' في notification_service.dart)
+      - ic_shortcut_add_bill: بتتستخدم بس كـ string جوه كود Dart
+        ('ic_shortcut_add_bill' في main.dart، ممرر لـ quick_actions)
+
+    الاتنين دول "مرجع ديناميكي" بحت (بيتحلّوا وقت التشغيل بس عن طريق
+    getIdentifier())، فالـ Resource Shrinker ما بيشوفهمش خالص وقت البناء
+    ويمسحهم من الـ APK النهائي تلقائيًا. النتيجة: في الـ APK الموقّع
+    (release) اللي بيوصل للمستخدم، الملفين دول مش موجودين فعليًا —
+    فالإشعار بيفشل في الظهور (أو بيطلع بأيقونة افتراضية)، والاختصار
+    بيرجع لشكل أندرويد الافتراضي، بالظبط الأعراض اللي اتبلّغت.
+
+    ده موثّق رسميًا في README بتاع باكدج quick_actions نفسه (تحذير صريح:
+    "If the drawables used as icons are not referenced other than in your
+    Dart code, you may need to keep them"), وده نفس مبدأ حل مشكلة
+    flutter_local_notifications الشهيرة لنفس السبب بالظبط.
+
+    الملف ده (في res/raw/، بيتقرأه أندرويد تلقائيًا بغض النظر عن اسمه
+    طالما جوه raw/) بيقول صراحة للـ Resource Shrinker: "الموردين دول
+    مستخدمين فعليًا، متمسحهمش"، حتى لو معندوش مرجع ثابت ليهم.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification,@drawable/ic_shortcut_add_bill" />
